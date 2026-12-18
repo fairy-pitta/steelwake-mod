@@ -18,6 +18,7 @@ import { envBackground } from './art';
 import { button, coarsePointer, el, fmtInt, fmtTime, FocusTrap, nextId, reducedMotion, rotatedRangeDrag, rotatedRangeTouchGuard, setProp, VH } from './dom';
 import { emblem, icon, logoMark, type IconName } from './icons';
 import { createSettingsForm, type SettingsForm } from './settingsForm';
+import { ONLINE } from '../app/online';
 import { createRankingPanel, type RankingPanel } from './ranking';
 import { LoadingShow } from './loadingShow';
 import { campaignBoard, skirmishBoard } from '../app/ranking';
@@ -484,7 +485,7 @@ class MenusImpl implements Menus {
       item('continue', progress ? 'next' : 'play', t(progress ? 'menu.continue' : 'menu.deploy'), t('menu.continueSub', { n: nextDef.id, name: t(`stage.${nextDef.key}.name`) }), true) +
       item('campaign', 'route', t('menu.campaign'), t('menu.campaignSub')) +
       item('skirmish', 'target', t('menu.skirmish'), t('menu.skirmishSub')) +
-      item('ranking', 'star', t('ranking.title'), t('ranking.menuSub')) +
+      (ONLINE ? item('ranking', 'star', t('ranking.title'), t('ranking.menuSub')) : '') +
       item('settings', 'gear', t('menu.settings'), t('menu.settingsSub')) +
       item('howto', 'book', t('menu.howto'), t('menu.howtoSub')) +
       `</nav>` +

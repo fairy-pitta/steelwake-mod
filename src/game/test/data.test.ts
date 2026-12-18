@@ -105,14 +105,15 @@ test('specials: costs, cooldowns and targeting match the contract', () => {
   }
 });
 
-test('stages: 12 stages mirror STAGES, tech caps 1-3/4-7/8-12, rosters are buildable', () => {
+test('stages: 12 stages mirror STAGES, tier 3 researchable everywhere, rosters are buildable', () => {
   eq(STAGE_DEFS.length, STAGES.length, 'stage count');
   eq(STAGE_DEFS.length, 12, '12 campaign stages');
   STAGE_DEFS.forEach((s, i) => {
     eq(s.id, STAGES[i].id, `stage ${i} id`);
     eq(s.key, STAGES[i].key, `stage ${s.id} key`);
     eq(s.env, STAGES[i].env, `stage ${s.id} env`);
-    eq(s.playerMaxTech, s.id <= 3 ? 1 : s.id <= 7 ? 2 : 3, `stage ${s.id} playerMaxTech`);
+    eq(s.playerMaxTech, 3, `stage ${s.id} playerMaxTech`);
+    eq(s.playerStartTech, s.id <= 7 ? 1 : 2, `stage ${s.id} playerStartTech`);
     ok(s.parTime > 0 && s.enemyStart.fortressHp > 0 && s.playerStart.fortressHp > 0, `stage ${s.id} numbers`);
     ok(s.enemyRoster.length > 0, `stage ${s.id} roster`);
     for (const u of s.enemyRoster) {

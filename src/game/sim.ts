@@ -464,8 +464,8 @@ class TeamRt implements TeamState {
     this.team = team;
     this.dir = team === 0 ? 1 : -1;
     const start = team === 0 ? stage.playerStart : stage.enemyStart;
-    // the player starts one tier below the stage cap (tiers unlocked in earlier campaign stages carry over)
-    const tech = team === 0 ? clamp(Math.round(stage.playerMaxTech) - 1, 1, 3) : clamp(Math.round(stage.enemyStart.techLevel), 1, 3);
+    // unless the stage sets playerStartTech, the player starts one tier below the stage cap
+    const tech = team === 0 ? clamp(Math.round(stage.playerStartTech ?? stage.playerMaxTech - 1), 1, 3) : clamp(Math.round(stage.enemyStart.techLevel), 1, 3);
     const defense = team === 0 ? 0 : clamp(Math.round(stage.enemyStart.defense), 0, UPGRADE_DEFS.defense.max);
     this.upgrades = { refinery: 0, logistics: 0, dockyard: 0, armor: 0, defense, tech: tech - 1 };
     this.techLevel = tech as 1 | 2 | 3;

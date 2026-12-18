@@ -98,12 +98,21 @@ test('commands: garbage input never throws and is rejected', () => {
 });
 
 test('upgrades: tech capped by playerMaxTech, levels cap at max, costs escalate', () => {
-  const sim = createSimulation(stage1, { seed: 5, enemyAI: false });
+  const open = createSimulation(stage1, { seed: 5, enemyAI: false });
+  eq(open.teams[0].techLevel, 1, 'stage 1 starts at tier 1');
+  for (const tier of [2, 3]) {
+    dbgOf(open).debugSetResources(0, 1500);
+    ok(open.command({ type: 'upgrade', team: 0, upgrade: 'tech' }).ok, `tier ${tier} researchable on stage 1`);
+    eq(open.teams[0].techLevel, tier, `stage 1 tier ${tier}`);
+  }
+  dbgOf(open).debugSetResources(0, 1500);
+  ok(open.command({ type: 'build', team: 0, unit: 'battleship' }).ok, 'tier 3 hull buildable on stage 1');
+  const sim = createSimulation({ ...stage1, playerMaxTech: 1 }, { seed: 5, enemyAI: false });
   const dbg = dbgOf(sim);
   dbg.debugSetResources(0, 1500);
-  eq(sim.upgradeCost(0, 'tech'), null, 'stage 1 caps the player at tier 1');
+  eq(sim.upgradeCost(0, 'tech'), null, 'a stage capped at tier 1 offers no research');
   const t = sim.command({ type: 'upgrade', team: 0, upgrade: 'tech' });
-  ok(!t.ok && t.reason === 'locked', 'tech locked on stage 1');
+  ok(!t.ok && t.reason === 'locked', 'tech locked at the cap');
   const c0 = sim.upgradeCost(0, 'refinery');
   eq(c0, UPGRADE_DEFS.refinery.costs[0], 'first refinery cost');
   ok(sim.command({ type: 'upgrade', team: 0, upgrade: 'refinery' }).ok, 'refinery 1');
@@ -117,7 +126,7 @@ test('upgrades: tech capped by playerMaxTech, levels cap at max, costs escalate'
   const m = sim.command({ type: 'upgrade', team: 0, upgrade: 'refinery' });
   ok(!m.ok && m.reason === 'maxLevel', 'maxLevel');
   const later = createSimulation(STAGE_DEFS[8], { seed: 5, enemyAI: false });
-  eq(later.teams[0].techLevel, 2, 'stage 9 starts one tier below its cap');
+  eq(later.teams[0].techLevel, 2, 'stage 9 starts at tier 2');
   dbgOf(later).debugSetResources(0, 1500);
   ok(later.command({ type: 'upgrade', team: 0, upgrade: 'tech' }).ok, 'tier 3 researchable on stage 9');
   eq(later.teams[0].techLevel, 3, 'tier 3');

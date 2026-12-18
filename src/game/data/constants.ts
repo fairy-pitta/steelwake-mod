@@ -21,6 +21,13 @@ export const AIR_BACK_LIMIT = -336;
 /** Units keep this far from the enemy front face (in addition to half their length). */
 export const FRONT_MARGIN = 3;
 
+/**
+ * 改造用: 自軍（プレイヤー）の資金の倍率。1 で元のゲームと同じ。敵には影響しない。
+ *   resources … 開始時の資金（貯蔵上限 BASE_STORAGE を超えた分は切り捨て）
+ *   income    … 1 秒あたりの回復量（製油所の強化はこの値にさらに掛かる）
+ */
+export const PLAYER_BOOST = { resources: 2, income: 3 } as const;
+
 /** Base storage before logistics upgrades. */
 export const BASE_STORAGE = 1500;
 

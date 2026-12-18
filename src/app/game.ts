@@ -19,6 +19,7 @@ import { createUnitRenderer, type UnitRendererExt } from '../render/models/unitR
 import { createFortress, createScenery, prepareFortressAssets, type FortressVisualExt, type SceneryVisualExt } from '../render/fortress';
 import { createFx, type FxSystemExt } from '../render/fx';
 import { autopilotProfile, createAI, createSimulation, makeSkirmish, SPECIAL_DEFS, specialMaxX, STAGE_DEFS, type AIController } from '../game';
+import { PLAYER_BOOST } from '../game/data/constants';
 import { STAGES, TARGETED_SPECIALS, UNIT_IDS, type EnvPresetId, type SpecialId, type Team, type UnitTypeId, type UpgradeId } from '../game/ids';
 import type { SimEvent, Simulation, StageDef } from '../game/types';
 import { WORLD } from '../game/world';
@@ -26,6 +27,7 @@ import { createHud } from '../ui/hud';
 import { createMenus } from '../ui/menus';
 import { createAudio, type AudioEngineExt } from '../audio';
 import { campaignBoard, ranking, skirmishBoard } from './ranking';
+import { ONLINE } from './online';
 import { createRankingPanel } from '../ui/ranking';
 import { applyTheme, settings } from './settings';
 import { progress } from './progress';
@@ -542,7 +544,7 @@ export class GameApp {
       ...base,
       // Ember fields fewer, pricier tier-3 hulls and spends on specials: it needs the richer purse to keep
       // both fleets on the water (≈ 20 units alive on average, the fleets in contact ~85 % of the time).
-      playerStart: { ...base.playerStart, resources: 2600, income: base.playerStart.income * 4, fortressHp: 40000 },
+      playerStart: { ...base.playerStart, resources: 2600, income: (base.playerStart.income / PLAYER_BOOST.income) * 4, fortressHp: 40000 },
       enemyStart: { ...base.enemyStart, resources: 2600, income: base.enemyStart.income * 7, fortressHp: 40000, techLevel: 3, defense: 2 },
     };
     const sim = createSimulation(def, { seed, playerAI: 0.6, enemyAI: false, seabed: seabedHeightAt });
@@ -1016,7 +1018,7 @@ export class GameApp {
   /** Register the finished battle in the online ranking and show the board on the result screen. */
   private submitRanking(info: ResultInfo): void {
     const hud = this.hud;
-    if (!hud?.mountRanking) return;
+    if (!ONLINE || !hud?.mountRanking) return;
     const board = this.skirmish ? skirmishBoard(this.skirmish.difficulty) : campaignBoard(info.stageId);
     const panel = createRankingPanel({ board, nameEditor: true, limit: 10 });
     hud.mountRanking(panel.el);

@@ -25,6 +25,7 @@
  * telemetry.gpuError(message) for WebGPU device loss / uncaptured errors; telemetry.setContext({ renderer,
  * adapter, quality, … }) for whatever the renderer knows best.
  */
+import { ONLINE, ONLINE_API } from './online';
 import { safeStorage, settings } from './settings';
 
 export type TelemetryKind =
@@ -92,7 +93,7 @@ interface LiveRecord {
   heapLimitMB?: number;
 }
 
-const ENDPOINT = `${(import.meta.env.VITE_RANKING_API as string | undefined) || 'https://steelwake-ranking.6j.workers.dev'}/v1/t`;
+const ENDPOINT = `${ONLINE_API}/v1/t`;
 const LIVE_KEY = 'sw.tm.live';
 const LOCAL_KEY = 'sw.tm.local';
 const CHANNEL = 'sw.tm';
@@ -112,7 +113,7 @@ const NOISE = /(chrome|moz|safari(-web)?)-extension:\/\/|ResizeObserver loop/;
 const LOCAL = typeof location !== 'undefined' && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
 
 function enabled(): boolean {
-  return settings.get().diagnostics !== false && (!LOCAL || safeStorage.get(LOCAL_KEY) === '1');
+  return ONLINE && settings.get().diagnostics !== false && (!LOCAL || safeStorage.get(LOCAL_KEY) === '1');
 }
 
 const r1 = (n: unknown): number | undefined => (typeof n === 'number' && Number.isFinite(n) ? Math.round(n * 10) / 10 : undefined);

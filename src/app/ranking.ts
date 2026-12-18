@@ -13,9 +13,10 @@
  * ranking unless localStorage `sw.ranking.local` is '1'; boards are still read so the UI works.
  */
 import { getLang, seedStrings, type Lang } from '../i18n';
+import { ONLINE, ONLINE_API } from './online';
 import { readJsonObject, safeStorage } from './settings';
 
-export const RANKING_API: string = (import.meta.env.VITE_RANKING_API as string | undefined) || 'https://steelwake-ranking.6j.workers.dev';
+export const RANKING_API: string = ONLINE_API;
 
 const ID_KEY = 'sw.ranking';
 const QUEUE_KEY = 'sw.ranking.queue';
@@ -27,7 +28,7 @@ const LOCAL_KEY = 'sw.ranking.local';
 const LOCAL = typeof location !== 'undefined' && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
 /** Whether this page may write to the public ranking (dev and test runs from localhost may not). */
 function writable(): boolean {
-  return !LOCAL || safeStorage.get(LOCAL_KEY) === '1';
+  return ONLINE && (!LOCAL || safeStorage.get(LOCAL_KEY) === '1');
 }
 
 export type BoardId = string;
@@ -139,6 +140,7 @@ class HttpError extends Error {
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  if (!ONLINE) throw new Error('no ranking server');
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), TIMEOUT_MS);
   try {

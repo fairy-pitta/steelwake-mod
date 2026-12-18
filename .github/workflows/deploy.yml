@@ -2,7 +2,7 @@ name: Build and deploy to GitHub Pages
 
 on:
   push:
-    branches: ['main', 'claude/gallant-faraday-7ppdbn']
+    branches: ['main']
   workflow_dispatch:
 
 permissions:
@@ -35,8 +35,8 @@ jobs:
       - name: Build
         run: npm run build
         env:
-          BASE_PATH: /opus55-bnw/
-          SITE_URL: https://github30.github.io/opus55-bnw/
+          BASE_PATH: /${{ github.event.repository.name }}/
+          SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
           # diagnostics (src/app/telemetry.ts) report the deployed commit with the app version
           VITE_BUILD_ID: ${{ github.sha }}
       - uses: actions/configure-pages@v5

@@ -179,6 +179,8 @@ export interface StageDef {
   waves?: readonly { t: number; units: readonly UnitTypeId[] }[];
   /** Highest tech level the player may research in this stage. */
   playerMaxTech: 1 | 2 | 3;
+  /** Tech level the player starts with (default: one below playerMaxTech, at least 1). */
+  playerStartTech?: 1 | 2 | 3;
   /** Par time (s) for the 3rd star. */
   parTime: number;
 }

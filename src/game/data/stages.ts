@@ -6,8 +6,14 @@
  */
 import { STAGES, type EnvPresetId, type UnitTypeId } from '../ids';
 import type { StageDef } from '../types';
+import { PLAYER_BOOST } from './constants';
 
 type Wave = { t: number; units: readonly UnitTypeId[] };
+
+/** Apply the player's economy multipliers (campaign and skirmish). */
+function boostPlayer(s: StageDef['playerStart']): StageDef['playerStart'] {
+  return { ...s, resources: s.resources * PLAYER_BOOST.resources, income: s.income * PLAYER_BOOST.income };
+}
 
 interface StageTuning {
   difficulty: number;
@@ -182,8 +188,9 @@ const TUNING: Record<(typeof STAGES)[number]['key'], StageTuning> = {
   },
 };
 
-function playerMaxTech(id: number): 1 | 2 | 3 {
-  return id <= 3 ? 1 : id <= 7 ? 2 : 3;
+/** Every stage lets the player research up to tier 3; from stage 8 on, tier 2 is available from the start. */
+function playerStartTech(id: number): 1 | 2 {
+  return id <= 7 ? 1 : 2;
 }
 
 export const STAGE_DEFS: StageDef[] = STAGES.map((s) => {
@@ -193,11 +200,12 @@ export const STAGE_DEFS: StageDef[] = STAGES.map((s) => {
     key: s.key,
     env: s.env,
     difficulty: tune.difficulty,
-    playerStart: { ...tune.playerStart },
+    playerStart: boostPlayer(tune.playerStart),
     enemyStart: { ...tune.enemyStart },
     enemyRoster: [...tune.enemyRoster],
     waves: tune.waves.map((w) => ({ t: w.t, units: [...w.units] })),
-    playerMaxTech: playerMaxTech(s.id),
+    playerMaxTech: 3,
+    playerStartTech: playerStartTech(s.id),
     parTime: tune.parTime,
   };
 });
@@ -236,7 +244,7 @@ export function makeSkirmish(env: EnvPresetId, difficulty: number): StageDef {
     key: 'skirmish',
     env,
     difficulty: d,
-    playerStart: { resources: 500, income: 11.5, fortressHp: 7000 },
+    playerStart: boostPlayer({ resources: 500, income: 11.5, fortressHp: 7000 }),
     enemyStart: {
       resources: Math.round(lerp(150, 360)),
       income: Math.round(lerp(4.6, 8.4) * 10) / 10,

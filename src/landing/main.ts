@@ -5,6 +5,7 @@
  * picture preloaded at Play), service worker + update toast,
  * lazy diagnostics (errors / crashes, see src/app/telemetry.ts).
  */
+import { ONLINE, ONLINE_API } from '../app/online';
 import { LANGS, type Lang } from '../app/contracts';
 import { enterGameMode, exitGameMode, isStandalone } from '../app/platform';
 import { isLang, safeStorage, settings } from '../app/settings';
@@ -49,7 +50,7 @@ type Telemetry = (typeof import('../app/telemetry'))['telemetry'];
 const TM_LIVE = 'sw.tm.live';
 const tmEarly: Event[] = [];
 let tmLoad: Promise<Telemetry> | null = null;
-const diagnostics = (): boolean => settings.get().diagnostics;
+const diagnostics = (): boolean => ONLINE && settings.get().diagnostics;
 
 function loadTelemetry(): Promise<Telemetry> {
   return (tmLoad ??= import('../app/telemetry').then(({ telemetry }) => {
@@ -76,7 +77,7 @@ function reportFailure(kind: 'chunk_load' | 'boot_fail' | 'sw_error', err: unkno
     // the reporter chunk cannot load either (offline, or an old page after a deploy): minimal beacon
     () =>
       navigator.sendBeacon?.(
-        `${import.meta.env.VITE_RANKING_API || 'https://steelwake-ranking.6j.workers.dev'}/v1/t`,
+        `${ONLINE_API}/v1/t`,
         JSON.stringify({ s: 'l' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), page: location.pathname, events: [{ kind, message: String(err).slice(0, 300) }] }),
       ),
   );

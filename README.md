@@ -1,4 +1,8 @@
-# STEELWAKE
+# STEELWAKE（改造版）
+
+> これは [GitHub30/opus55-bnw](https://github.com/GitHub30/opus55-bnw) を個人で改造した非公式版です。元のゲームの著作権は原作者にあります。
+> 変更点: 自軍の開始資金 2 倍・資金の回復 3 倍、全ステージでティア 3 まで研究可能、オンラインランキングと診断データ送信は無効。
+> 改造版: https://fairy-pitta.github.io/steelwake-mod/ ／ 以下は元の説明です。
 
 **Hold the strait. Break the citadel.** — ブラウザで遊べるフォトリアル 3D の海戦シージ・ストラテジー。
 
